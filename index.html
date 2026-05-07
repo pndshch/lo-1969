@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>「エル・オー」1969 — Lo and Behold (ARPANET)</title>
+<meta name="description" content="1969年10月29日 22:30 PST、UCLAからSRIへ送られた史上初のインターネット・メッセージ。届いたのは『LO』だった。1分の歴史体験。">
+<meta property="og:title" content="「エル・オー」1969 — Lo and Behold (ARPANET)">
+<meta property="og:description" content="史上初のインターネット・メッセージ『LO』を送る、1分の歴史体験。">
+<meta property="og:type" content="website">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;font-family:'Courier New','SF Mono',Menlo,monospace;color:#7eff7e}
+body{background:radial-gradient(ellipse at 50% 50%,#0e1810 0%,#050a05 100%);position:relative}
+button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:none}
+
+/* CRT scanlines + vignette */
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.18) 2px,rgba(0,0,0,.18) 3px);pointer-events:none;z-index:50}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%);pointer-events:none;z-index:49}
+
+#stage{position:absolute;inset:0;display:flex;flex-direction:column;padding:12px 12px 6px}
+
+/* Header */
+.hdr{text-align:center;font-size:11px;letter-spacing:2px;color:#5aa05a;margin-bottom:6px;text-shadow:0 0 6px rgba(126,255,126,.3)}
+.hdr .blink{animation:blink 1s steps(2) infinite;color:#7eff7e}
+@keyframes blink{50%{opacity:0}}
+
+/* Net diagram */
+#net{flex:0 0 auto;height:34vh;min-height:200px;position:relative;border:1px solid #1f3f1f;border-radius:6px;background:#020602;margin-bottom:8px;overflow:hidden}
+.node{position:absolute;text-align:center;font-size:9px;width:30%}
+.node .box{padding:5px 3px;border:1px solid #3f7f3f;border-radius:4px;background:#0a1408;font-size:10px;line-height:1.25;font-weight:bold;letter-spacing:1px;transition:all .2s}
+.node .lbl{margin-top:3px;color:#5aa05a;font-size:8px;letter-spacing:1px;transition:color .2s}
+.node.ucla{top:6%;left:3%}
+.node.imp1{top:46%;left:3%}
+.node.imp2{top:46%;right:3%}
+.node.sri{top:6%;right:3%}
+
+/* Lines */
+.vwire-l{position:absolute;left:18%;top:18%;height:32%;width:2px;background:repeating-linear-gradient(180deg,#3f7f3f 0,#3f7f3f 4px,transparent 4px,transparent 8px)}
+.vwire-r{position:absolute;right:18%;top:18%;height:32%;width:2px;background:repeating-linear-gradient(180deg,#3f7f3f 0,#3f7f3f 4px,transparent 4px,transparent 8px)}
+.wire{position:absolute;top:54%;left:18%;right:18%;height:2px;background:repeating-linear-gradient(90deg,#3f7f3f 0,#3f7f3f 6px,transparent 6px,transparent 10px)}
+.wire-label{position:absolute;top:58%;left:50%;transform:translateX(-50%);color:#3f7f3f;font-size:8px;letter-spacing:1px}
+
+/* Packet */
+.packet{position:absolute;top:53%;width:14px;height:6px;background:#7eff7e;border-radius:2px;box-shadow:0 0 10px #7eff7e,0 0 20px rgba(126,255,126,.6);display:none;z-index:3}
+
+/* Vertical packet (CPU<->IMP) */
+.vpacket{position:absolute;width:6px;height:14px;background:#7eff7e;border-radius:2px;box-shadow:0 0 10px #7eff7e;display:none;z-index:3}
+
+/* Speech bubbles */
+.bubble{position:absolute;font-size:9px;padding:4px 7px;border:1px solid #3f7f3f;border-radius:4px;background:#020602;max-width:46%;color:#7eff7e;display:none;z-index:4;line-height:1.3;letter-spacing:.5px}
+.bubble.show{display:block;animation:fadein .25s}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}}
+#bubL{left:3%;bottom:3%}
+#bubR{right:3%;bottom:3%;text-align:right}
+.bubble::before{content:'☎ ';color:#5aa05a}
+
+/* Crash overlay */
+.crash-flash{position:absolute;inset:0;background:#ff4422;opacity:0;pointer-events:none;mix-blend-mode:screen;z-index:5}
+.crash-flash.on{animation:crashflash .8s ease-out}
+@keyframes crashflash{0%{opacity:.6}30%{opacity:.4}100%{opacity:0}}
+
+.glitch{animation:glitch .3s steps(3) 4}
+@keyframes glitch{0%{transform:translateX(0)}25%{transform:translateX(-2px)}50%{transform:translateX(2px)}75%{transform:translateX(-1px)}}
+
+/* Terminal */
+#term{flex:1;border:1px solid #3f7f3f;border-radius:4px;background:#020602;padding:8px 10px;font-size:13px;line-height:1.55;overflow-y:auto;min-height:80px;text-shadow:0 0 4px rgba(126,255,126,.4)}
+.term-line{white-space:pre-wrap;word-break:break-all}
+.term-line.dim{color:#3f7f3f;font-size:11px}
+.term-line.err{color:#ff8866;text-shadow:0 0 6px rgba(255,80,40,.5)}
+.term-line.big{font-size:18px;letter-spacing:4px;font-weight:bold;text-shadow:0 0 10px rgba(126,255,126,.7)}
+.cursor{display:inline-block;width:8px;height:14px;background:#7eff7e;animation:blink .8s steps(2) infinite;vertical-align:text-bottom;box-shadow:0 0 6px #7eff7e}
+
+/* Input area */
+#ctrl{flex:0 0 auto;display:flex;gap:6px;align-items:center;justify-content:center;padding:10px 0 4px}
+.key{padding:14px 0;flex:1;max-width:70px;border:2px solid #3f7f3f;border-radius:6px;background:#0a1408;font-size:22px;font-weight:bold;color:#7eff7e;letter-spacing:1px;text-align:center;font-family:inherit;transition:all .12s;text-shadow:0 0 6px rgba(126,255,126,.5)}
+.key:not(:disabled):active{transform:scale(.94);background:#1a3018}
+.key:disabled{opacity:.3;cursor:default;text-shadow:none}
+.key.done{background:#1a3018;color:#3f7f3f;border-color:#1f3f1f}
+.key.next{box-shadow:0 0 18px rgba(126,255,126,.6),inset 0 0 8px rgba(126,255,126,.15);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 12px rgba(126,255,126,.4),inset 0 0 6px rgba(126,255,126,.1)}50%{box-shadow:0 0 24px rgba(126,255,126,.95),inset 0 0 10px rgba(126,255,126,.2)}}
+
+/* Help */
+#help{flex:0 0 auto;text-align:center;font-size:9px;color:#3f7f3f;letter-spacing:1px;padding:2px 0}
+
+/* Title overlay */
+#title{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#0e1810 0%,#050a05 100%);z-index:200;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;text-align:center;cursor:pointer}
+#title h1{font-size:30px;letter-spacing:3px;color:#7eff7e;margin-bottom:8px;text-shadow:0 0 16px rgba(126,255,126,.5)}
+#title .tag{font-size:11px;color:#5aa05a;letter-spacing:3px;margin-bottom:24px}
+#title .sub{color:#9acc9a;font-size:13px;letter-spacing:1px;margin-bottom:30px;line-height:1.7;text-shadow:0 0 6px rgba(126,255,126,.2)}
+#title .start{padding:14px 32px;border:2px solid #7eff7e;border-radius:4px;color:#7eff7e;font-size:13px;letter-spacing:3px;animation:pulse 1.4s ease-in-out infinite;text-shadow:0 0 8px rgba(126,255,126,.5)}
+#title .scan{font-size:9px;color:#3f7f3f;letter-spacing:2px;margin-top:30px}
+
+/* End overlay */
+#end{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#0e1810 0%,#050a05 100%);z-index:200;display:none;flex-direction:column;justify-content:center;align-items:center;padding:22px;text-align:center}
+#end.show{display:flex}
+#end h2{font-size:14px;color:#5aa05a;margin-bottom:6px;letter-spacing:4px;font-weight:normal}
+#end .lo{font-size:84px;letter-spacing:14px;color:#7eff7e;margin:14px 0 22px;text-shadow:0 0 30px rgba(126,255,126,.7),0 0 60px rgba(126,255,126,.3);font-weight:bold}
+#end p{font-size:12.5px;color:#aacfaa;line-height:1.75;max-width:520px;margin-bottom:10px}
+#end p strong{color:#7eff7e}
+#end p em{color:#7eff7e;font-style:normal;letter-spacing:2px;background:rgba(126,255,126,.08);padding:0 4px;border-radius:2px}
+#end .meta{color:#5aa05a;font-size:11px;letter-spacing:3px;margin-top:14px;font-style:italic}
+#end .replay{margin-top:22px;padding:11px 24px;border:1px solid #3f7f3f;border-radius:4px;color:#7eff7e;font-size:12px;letter-spacing:2px;background:#0a1408;cursor:pointer;font-family:inherit}
+#end .replay:active{background:#1a3018}
+
+#langSwitch{position:absolute;top:8px;right:10px;z-index:300;font-size:10px;color:#5aa05a;border:1px solid #1f3f1f;background:#020602;padding:5px 9px;border-radius:3px;cursor:pointer;letter-spacing:1px;font-family:inherit}
+#langSwitch:active{background:#0a1408}
+
+/* Time-skip overlay */
+#skip{position:absolute;inset:0;background:#000;z-index:150;display:none;justify-content:center;align-items:center;opacity:0;transition:opacity .4s}
+#skip.show{display:flex;opacity:1}
+#skip .skiptxt{color:#7eff7e;font-size:14px;letter-spacing:6px;text-shadow:0 0 12px rgba(126,255,126,.5)}
+
+@media (max-width:380px){
+  .key{font-size:20px;padding:12px 0}
+  #title h1{font-size:24px}
+  #end .lo{font-size:64px;letter-spacing:10px}
+  #term{font-size:12px}
+}
+@media (max-height:600px){
+  #net{height:30vh;min-height:170px}
+  #term{font-size:12px}
+  #title h1{font-size:24px;margin-bottom:6px}
+  #title .sub{margin-bottom:20px}
+}
+</style>
+</head>
+<body>
+<button id="langSwitch">EN</button>
+
+<div id="stage">
+  <div class="hdr"><span id="hdrText">29 OCT 1969 · 22:30 PST · ARPANET</span> <span class="blink">█</span></div>
+
+  <div id="net">
+    <div class="node ucla"><div class="box" id="uclabox">SDS Σ-7<br>UCLA</div><div class="lbl">LOS ANGELES</div></div>
+    <div class="node imp1"><div class="box" id="imp1box">IMP #1</div><div class="lbl">UCLA SITE</div></div>
+    <div class="node imp2"><div class="box" id="imp2box">IMP #2</div><div class="lbl" id="imp2lbl">SRI SITE</div></div>
+    <div class="node sri"><div class="box" id="sribox">SDS 940<br>SRI</div><div class="lbl">MENLO PARK</div></div>
+    <div class="vwire-l"></div>
+    <div class="vwire-r"></div>
+    <div class="wire"></div>
+    <div class="wire-label" id="wireLabel">— 50 KBPS LEASED LINE —</div>
+    <div class="packet" id="packet"></div>
+    <div class="vpacket" id="vpacket"></div>
+    <div class="bubble" id="bubL"></div>
+    <div class="bubble" id="bubR"></div>
+    <div class="crash-flash" id="crashFlash"></div>
+  </div>
+
+  <div id="term"></div>
+
+  <div id="ctrl">
+    <button class="key" data-c="L">L</button>
+    <button class="key" data-c="O">O</button>
+    <button class="key" data-c="G">G</button>
+    <button class="key" data-c="I">I</button>
+    <button class="key" data-c="N">N</button>
+  </div>
+
+  <div id="help" data-i18n="help">▶ 順番に1文字ずつ送信 — 史実をなぞる</div>
+</div>
+
+<div id="skip"><div class="skiptxt" id="skipTxt">— 1 HOUR LATER —</div></div>
+
+<div id="title">
+  <h1 data-i18n="ttl">「エル・オー」1969</h1>
+  <div class="tag" data-i18n="tag">— LO AND BEHOLD —</div>
+  <div class="sub" data-i18n="sub">1969年10月29日 22:30 PST<br>UCLA → SRI<br><br>史上初の インターネット・メッセージ を、<br>あなたが 一文字ずつ 送る。</div>
+  <div class="start" data-i18n="start">▶ 送信をはじめる</div>
+  <div class="scan">CRT // ARPANET // 1969</div>
+</div>
+
+<div id="end">
+  <h2 data-i18n="endH">THE FIRST INTERNET MESSAGE</h2>
+  <div class="lo">LO</div>
+  <p data-i18n="endP1">1969年10月29日 22:30 PST、UCLAの大学院生 <strong>チャーリー・クライン</strong> は、SRIの <strong>ビル・デュヴァル</strong> に電話越しで <em>LOGIN</em> と打とうとした。<br>「L」が届いた。「O」が届いた。<br>「G」を打った瞬間、SRIのIMPが落ちた。</p>
+  <p data-i18n="endP2">史上初のインターネット・メッセージは、<strong>「LO」</strong> だった。<br>1時間後、彼らは復旧し、フル LOGIN に成功。<br>その夜、4ノード(UCLA・SRI・UCSB・Utah)に至る ARPANET は、<br>のちのインターネットへ続く 最初の パケットを 通した。</p>
+  <p class="meta" data-i18n="endMeta">— Lo and behold —</p>
+  <button class="replay" data-i18n="replay">▶ もう一度送る</button>
+</div>
+
+<script>
+const I18N = {
+  ja: {
+    ttl: "「エル・オー」1969",
+    tag: "— LO AND BEHOLD —",
+    sub: "1969年10月29日 22:30 PST<br>UCLA → SRI<br><br>史上初の インターネット・メッセージ を、<br>あなたが 一文字ずつ 送る。",
+    start: "▶ 送信をはじめる",
+    help: "▶ 順番に1文字ずつ送信 — 史実をなぞる",
+    hdr: "29 OCT 1969 · 22:30 PST · ARPANET",
+    hdrLater: "29 OCT 1969 · 23:30 PST · 復旧後",
+    crash: "*** SRI IMP CRASH — リンクが落ちた ***",
+    typed: c => `[UCLA TX] '${c}'`,
+    received: c => `[SRI RX] '${c}'`,
+    fullSuccess: "*** LOGIN — 認証完了 ***",
+    bubL_L: "L、いま送る…",
+    bubR_L: "L、届いた",
+    bubL_O: "O、いくよ",
+    bubR_O: "O、来た。LO だ",
+    bubL_G: "次は G",
+    bubR_G: "！？落ちた…!",
+    bubL_I: "I…",
+    bubR_I: "I, OK",
+    bubL_N: "N",
+    bubR_N: "N、LOGIN 完了!",
+    bubL_recover: "もう一度 G…",
+    bubR_recover: "OK 来た",
+    endH: "THE FIRST INTERNET MESSAGE",
+    endP1: "1969年10月29日 22:30 PST、UCLAの大学院生 <strong>チャーリー・クライン</strong> は、SRIの <strong>ビル・デュヴァル</strong> に電話越しで <em>LOGIN</em> と打とうとした。<br>「L」が届いた。「O」が届いた。<br>「G」を打った瞬間、SRIのIMPが落ちた。",
+    endP2: "史上初のインターネット・メッセージは、<strong>「LO」</strong> だった。<br>1時間後、彼らは復旧し、フル LOGIN に成功。<br>その夜、4ノード(UCLA・SRI・UCSB・Utah)に至る ARPANET は、<br>のちのインターネットへ続く 最初の パケットを 通した。",
+    endMeta: "— Lo and behold —",
+    replay: "▶ もう一度送る",
+    skip1: "— 1 HOUR LATER —",
+    skip2: "— 23:30 PST · IMP #2 RECONNECTED —",
+    boot: "UCLA SDS SIGMA-7 :: TELNET TO SRI",
+    boot2: "ARPA NET v0.1 :: 50 KBPS LEASED",
+    boot3: "@",
+    sriLabel: "SRI SITE",
+    rebootLabel: "RECONNECTING...",
+    reconnected: "[link restored — continue]"
+  },
+  en: {
+    ttl: "Lo and Behold · 1969",
+    tag: "— THE FIRST MESSAGE —",
+    sub: "29 Oct 1969 · 22:30 PST<br>UCLA → SRI<br><br>Send the first message on the Internet,<br>one character at a time.",
+    start: "▶ BEGIN TRANSMISSION",
+    help: "▶ Send one character at a time — re-enact history",
+    hdr: "29 OCT 1969 · 22:30 PST · ARPANET",
+    hdrLater: "29 OCT 1969 · 23:30 PST · POST-RECOVERY",
+    crash: "*** SRI IMP CRASH — link dropped ***",
+    typed: c => `[UCLA TX] '${c}'`,
+    received: c => `[SRI RX] '${c}'`,
+    fullSuccess: "*** LOGIN — authenticated ***",
+    bubL_L: "Sending L now",
+    bubR_L: "Got the L",
+    bubL_O: "Sending O",
+    bubR_O: "O received — 'LO'",
+    bubL_G: "Next, G",
+    bubR_G: "?! It crashed!",
+    bubL_I: "I…",
+    bubR_I: "I OK",
+    bubL_N: "N",
+    bubR_N: "N OK · LOGIN!",
+    bubL_recover: "Try G again",
+    bubR_recover: "OK got it",
+    endH: "THE FIRST INTERNET MESSAGE",
+    endP1: "On 29 Oct 1969, 22:30 PST, UCLA grad student <strong>Charley Kline</strong> tried — over a phone line to <strong>Bill Duvall</strong> at SRI — to type <em>LOGIN</em>.<br>The 'L' arrived. The 'O' arrived.<br>When 'G' was sent, the SRI IMP crashed.",
+    endP2: "The first message ever on the Internet was <strong>'LO'</strong>.<br>An hour later they reconnected and finished LOGIN.<br>By year-end the ARPANET linked four nodes — UCLA, SRI, UCSB, Utah —<br>and the Internet's first packets had begun.",
+    endMeta: "— Lo and behold —",
+    replay: "▶ SEND AGAIN",
+    skip1: "— 1 HOUR LATER —",
+    skip2: "— 23:30 PST · IMP #2 RECONNECTED —",
+    boot: "UCLA SDS SIGMA-7 :: TELNET TO SRI",
+    boot2: "ARPA NET v0.1 :: 50 KBPS LEASED",
+    boot3: "@",
+    sriLabel: "SRI SITE",
+    rebootLabel: "RECONNECTING...",
+    reconnected: "[link restored — continue]"
+  }
+};
+
+let lang = (navigator.language||'').toLowerCase().startsWith('ja') ? 'ja' : 'ja';
+let t = I18N[lang];
+
+function applyLang() {
+  t = I18N[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (t[k] != null) el.innerHTML = t[k];
+  });
+  document.getElementById('hdrText').textContent = state.recovered ? t.hdrLater : t.hdr;
+  document.getElementById('langSwitch').textContent = lang === 'ja' ? 'EN' : 'JA';
+  document.getElementById('imp2lbl').textContent = state.crashed ? t.rebootLabel : t.sriLabel;
+  document.getElementById('skipTxt').textContent = t.skip1;
+}
+
+document.getElementById('langSwitch').addEventListener('click', () => {
+  lang = lang === 'ja' ? 'en' : 'ja';
+  applyLang();
+  rebuildTerminal();
+});
+
+// Audio
+let actx = null;
+function audio() {
+  if (!actx) {
+    try { actx = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){}
+  }
+  return actx;
+}
+function beep(freq, dur=80, type='square', vol=0.06) {
+  try {
+    const a = audio(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.value = vol;
+    g.gain.setValueAtTime(vol, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur/1000);
+    o.connect(g); g.connect(a.destination);
+    o.start(); o.stop(a.currentTime + dur/1000 + 0.02);
+  } catch(e){}
+}
+function noise(dur=300, vol=0.06) {
+  try {
+    const a = audio(); if (!a) return;
+    const buf = a.createBuffer(1, Math.max(1, a.sampleRate*dur/1000), a.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * (1 - i/d.length);
+    const s = a.createBufferSource(); s.buffer = buf;
+    const g = a.createGain(); g.gain.value = vol;
+    s.connect(g); g.connect(a.destination); s.start();
+  } catch(e){}
+}
+function modemDial() {
+  // a brief modem-ish chord
+  beep(440, 180, 'square', 0.05);
+  setTimeout(() => beep(660, 200, 'square', 0.05), 60);
+  setTimeout(() => beep(330, 240, 'square', 0.04), 120);
+}
+
+// State
+const state = {
+  step: 0,
+  busy: false,
+  crashed: false,
+  recovered: false,
+  done: false
+};
+const SEQ = ['L','O','G','I','N'];
+
+const term = document.getElementById('term');
+const packet = document.getElementById('packet');
+const vpacket = document.getElementById('vpacket');
+const bubL = document.getElementById('bubL');
+const bubR = document.getElementById('bubR');
+const sribox = document.getElementById('sribox');
+const imp2box = document.getElementById('imp2box');
+const imp2lbl = document.getElementById('imp2lbl');
+const uclabox = document.getElementById('uclabox');
+const imp1box = document.getElementById('imp1box');
+const crashFlash = document.getElementById('crashFlash');
+const netEl = document.getElementById('net');
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function rebuildTerminal() {
+  term.innerHTML = '';
+  appendLine(t.boot, 'dim');
+  appendLine(t.boot2, 'dim');
+  term.scrollTop = term.scrollHeight;
+}
+
+function appendLine(html, cls='') {
+  const cur = document.getElementById('cursorLine');
+  if (cur) cur.remove();
+  const div = document.createElement('div');
+  div.className = 'term-line' + (cls ? ' '+cls : '');
+  div.innerHTML = html;
+  term.appendChild(div);
+  if (!state.done) {
+    const echoed = SEQ.slice(0, state.step).join('');
+    const c2 = document.createElement('div');
+    c2.className = 'term-line';
+    c2.id = 'cursorLine';
+    c2.innerHTML = '@' + echoed + '<span class="cursor"></span>';
+    term.appendChild(c2);
+  }
+  term.scrollTop = term.scrollHeight;
+}
+
+function showBubble(side, html, ms=1500) {
+  const b = side === 'L' ? bubL : bubR;
+  b.innerHTML = html;
+  b.classList.add('show');
+  setTimeout(() => b.classList.remove('show'), ms);
+}
+
+function vPacketAnim(side, dir, durMs=260) {
+  return new Promise(resolve => {
+    vpacket.style.transition = 'none';
+    vpacket.style.display = 'block';
+    if (side === 'L') { vpacket.style.left = 'calc(18% - 2px)'; vpacket.style.right = 'auto'; }
+    else { vpacket.style.right = 'calc(18% - 2px)'; vpacket.style.left = 'auto'; }
+    const startTop = dir === 'down' ? 18 : 50;
+    const endTop = dir === 'down' ? 50 : 18;
+    vpacket.style.top = startTop + '%';
+    void vpacket.offsetWidth;
+    vpacket.style.transition = `top ${durMs}ms linear`;
+    requestAnimationFrame(() => { vpacket.style.top = endTop + '%'; });
+    setTimeout(() => {
+      vpacket.style.display = 'none';
+      vpacket.style.transition = 'none';
+      resolve();
+    }, durMs + 30);
+  });
+}
+
+function hPacketAnim(durMs=600, partial=1) {
+  return new Promise(resolve => {
+    packet.style.transition = 'none';
+    packet.style.opacity = '1';
+    packet.style.display = 'block';
+    packet.style.left = '22%';
+    void packet.offsetWidth;
+    packet.style.transition = `left ${durMs}ms linear, opacity .26s`;
+    const endLeft = 22 + (78 - 22) * partial;
+    requestAnimationFrame(() => { packet.style.left = endLeft + '%'; });
+    setTimeout(() => {
+      if (partial < 1) {
+        packet.style.opacity = '0';
+        setTimeout(() => {
+          packet.style.display = 'none';
+          packet.style.opacity = '1';
+          packet.style.transition = 'none';
+          resolve();
+        }, 280);
+      } else {
+        packet.style.display = 'none';
+        packet.style.transition = 'none';
+        resolve();
+      }
+    }, durMs + 30);
+  });
+}
+
+async function pressKey(c) {
+  if (state.busy || state.done) return;
+  if (c !== SEQ[state.step]) return;
+  state.busy = true;
+  const isRecover = state.recovered && c === 'G' && state.step === 2;
+  beep(1320, 50, 'square', 0.07);
+  showBubble('L', t['bubL_'+c] || `Sending ${c}`);
+  appendLine(t.typed(c), 'dim');
+
+  // CPU -> IMP packet
+  await vPacketAnim('L', 'down', 240);
+  beep(660, 40, 'sine', 0.04);
+
+  if (c === 'G' && !state.recovered) {
+    // halfway, then crash
+    await hPacketAnim(420, 0.55);
+    await crashSequence();
+    state.busy = false;
+    markKeys();
+    return;
+  }
+
+  // full horizontal flight
+  await hPacketAnim(620, 1);
+  beep(820, 40, 'sine', 0.04);
+
+  // IMP -> CPU on right
+  await vPacketAnim('R', 'up', 240);
+  beep(880, 60, 'square', 0.05);
+
+  showBubble('R', t['bubR_'+c] || `Got ${c}`);
+  appendLine(t.received(c));
+
+  state.step++;
+  await wait(500);
+  state.busy = false;
+  markKeys();
+  if (state.step >= SEQ.length) finish();
+}
+
+async function crashSequence() {
+  // Visual crash
+  state.crashed = true;
+  noise(450, 0.09);
+  beep(110, 600, 'sawtooth', 0.12);
+  crashFlash.classList.add('on');
+  netEl.classList.add('glitch');
+  sribox.style.color = '#ff8866';
+  sribox.style.borderColor = '#ff5533';
+  imp2box.style.color = '#ff8866';
+  imp2box.style.borderColor = '#ff5533';
+  imp2lbl.style.color = '#ff8866';
+  imp2lbl.textContent = t.rebootLabel;
+  showBubble('R', t.bubR_G, 2200);
+  appendLine(t.crash, 'err');
+  await wait(900);
+  crashFlash.classList.remove('on');
+  netEl.classList.remove('glitch');
+  await wait(700);
+
+  // Time-skip overlay: 1 hour later
+  document.getElementById('skipTxt').textContent = t.skip1;
+  document.getElementById('skip').classList.add('show');
+  modemDial();
+  await wait(1500);
+  document.getElementById('skipTxt').textContent = t.skip2;
+  await wait(1300);
+  document.getElementById('skip').classList.remove('show');
+  await wait(400);
+
+  // Restore visuals
+  sribox.style.color = '';
+  sribox.style.borderColor = '';
+  imp2box.style.color = '';
+  imp2box.style.borderColor = '';
+  imp2lbl.style.color = '';
+  imp2lbl.textContent = t.sriLabel;
+  state.crashed = false;
+  state.recovered = true;
+  document.getElementById('hdrText').textContent = t.hdrLater;
+  appendLine(t.reconnected, 'dim');
+}
+
+function markKeys() {
+  document.querySelectorAll('.key').forEach((k, i) => {
+    k.classList.remove('next', 'done');
+    k.disabled = true;
+    if (i < state.step) { k.classList.add('done'); }
+    else if (i === state.step) { k.classList.add('next'); k.disabled = false; }
+  });
+}
+
+function finish() {
+  state.done = true;
+  const cur = document.getElementById('cursorLine');
+  if (cur) cur.remove();
+  const div = document.createElement('div');
+  div.className = 'term-line big';
+  div.innerHTML = '@LOGIN';
+  term.appendChild(div);
+  appendLine(t.fullSuccess);
+  beep(880, 80, 'sine', 0.05);
+  setTimeout(() => beep(1320, 80, 'sine', 0.05), 100);
+  setTimeout(() => beep(1760, 240, 'sine', 0.05), 200);
+  setTimeout(() => {
+    document.getElementById('end').classList.add('show');
+  }, 1400);
+}
+
+// Keyboard input
+window.addEventListener('keydown', (e) => {
+  const c = (e.key || '').toUpperCase();
+  if ('LOGIN'.includes(c) && c.length === 1) {
+    e.preventDefault();
+    pressKey(c);
+  }
+});
+document.querySelectorAll('.key').forEach(k => {
+  k.addEventListener('click', () => pressKey(k.dataset.c));
+});
+
+// Title screen
+function startGame() {
+  audio(); // unlock on user gesture
+  document.getElementById('title').style.display = 'none';
+  rebuildTerminal();
+  markKeys();
+}
+document.getElementById('title').addEventListener('click', startGame);
+document.getElementById('title').addEventListener('touchstart', (e) => { e.preventDefault(); startGame(); }, {passive:false});
+
+// Replay
+document.querySelector('.replay').addEventListener('click', () => {
+  state.step = 0;
+  state.busy = false;
+  state.crashed = false;
+  state.recovered = false;
+  state.done = false;
+  document.getElementById('hdrText').textContent = t.hdr;
+  imp2lbl.textContent = t.sriLabel;
+  imp2lbl.style.color = '';
+  document.getElementById('end').classList.remove('show');
+  rebuildTerminal();
+  markKeys();
+});
+
+applyLang();
+rebuildTerminal();
+markKeys();
+</script>
+</body>
+</html>
